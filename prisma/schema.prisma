@@ -27,3 +27,21 @@ model User {
 
   @@map("users")
 }
+
+model Event {
+  id         Int    @id @default(autoincrement())
+  nama       String
+  kategori   String
+  tanggal    String
+  kota       String
+  poster     String
+  kuota      Int
+  terdaftar  Int    @default(0)
+  deskripsi  String
+  jamMulai   String
+  jamSelesai String
+  venue      String
+  alamat     String
+
+  @@map("events")
+}
