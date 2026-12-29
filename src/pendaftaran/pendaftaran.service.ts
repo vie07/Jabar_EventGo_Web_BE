@@ -32,9 +32,7 @@ export class PendaftaranService {
       throw new NotFoundException(`Event dengan id ${eventId} tidak ditemukan`);
     }
 
-    // Jam event memakai WIB (+07:00), walaupun server berjalan di zona lain
-    const selesai = new Date(`${event.tanggal}T${event.jamSelesai}:00+07:00`);
-    if (selesai < new Date()) {
+    if (this.sudahLewat(event)) {
       throw new BadRequestException('Event sudah lewat, pendaftaran ditolak');
     }
 
@@ -83,6 +81,21 @@ export class PendaftaranService {
       }
       throw error;
     }
+  }
+
+  // Pendaftaran milik akun yang login. tiket null berarti belum terdaftar
+  async lihat(eventId: number, userId: string) {
+    const tiket = await this.prisma.tiket.findUnique({
+      where: { eventId_userId: { eventId, userId } },
+    });
+    return { tiket };
+  }
+
+  // Jam event memakai WIB (+07:00), walaupun server berjalan di zona lain
+  private sudahLewat(event: { tanggal: string; jamSelesai: string }) {
+    return (
+      new Date(`${event.tanggal}T${event.jamSelesai}:00+07:00`) < new Date()
+    );
   }
 
   // Contoh hasil: EVG-001-96RAFH

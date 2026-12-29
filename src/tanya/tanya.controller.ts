@@ -16,7 +16,7 @@ export class TanyaController {
   constructor(private readonly tanyaService: TanyaService) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post(':id/tanya')
+  @Post(':id/pertanyaan')
   @HttpCode(200)
   tanya(@Param('id', ParseIntPipe) id: number, @Body() body: TanyaEventDto) {
     return this.tanyaService.tanya(id, body.pertanyaan);

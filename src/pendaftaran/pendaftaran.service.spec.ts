@@ -19,8 +19,15 @@ const event = { id: 1, tanggal: '2099-01-01', jamSelesai: '17:00' };
 describe('PendaftaranService', () => {
   let service: PendaftaranService;
   let prisma: {
-    event: { findUnique: jest.Mock; updateMany: jest.Mock; fields: object };
-    tiket: { findUnique: jest.Mock; create: jest.Mock };
+    event: {
+      findUnique: jest.Mock;
+      updateMany: jest.Mock;
+      fields: object;
+    };
+    tiket: {
+      findUnique: jest.Mock;
+      create: jest.Mock;
+    };
     $transaction: jest.Mock;
   };
 
@@ -99,5 +106,20 @@ describe('PendaftaranService', () => {
       'Kuota event sudah penuh',
     );
     expect(prisma.tiket.create).not.toHaveBeenCalled();
+  });
+
+  it('mengembalikan tiket milik akun yang login', async () => {
+    prisma.tiket.findUnique.mockResolvedValue({ kode: 'EVG-001-ABC234' });
+
+    await expect(service.lihat(1, 'user-1')).resolves.toEqual({
+      tiket: { kode: 'EVG-001-ABC234' },
+    });
+    expect(prisma.tiket.findUnique).toHaveBeenCalledWith({
+      where: { eventId_userId: { eventId: 1, userId: 'user-1' } },
+    });
+  });
+
+  it('mengembalikan null saat belum terdaftar', async () => {
+    await expect(service.lihat(1, 'user-1')).resolves.toEqual({ tiket: null });
   });
 });
