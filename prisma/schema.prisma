@@ -24,6 +24,7 @@ model User {
   role         Role     @default(peserta)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  tiket        Tiket[]
 
   @@map("users")
 }
@@ -42,6 +43,26 @@ model Event {
   jamSelesai String
   venue      String
   alamat     String
+  tiket      Tiket[]
 
   @@map("events")
+}
+
+model Tiket {
+  id            Int      @id @default(autoincrement())
+  kode          String   @unique
+  eventId       Int
+  userId        String
+  nama          String
+  email         String
+  noHp          String
+  instansi      String?
+  statusCheckIn Boolean  @default(false)
+  dibuatPada    DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("tiket")
 }

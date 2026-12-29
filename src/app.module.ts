@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { EventsModule } from './events/events.module';
 import { AiModule } from './ai/ai.module';
+import { PendaftaranModule } from './pendaftaran/pendaftaran.module'; 
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { AiModule } from './ai/ai.module';
     AuthModule,
     EventsModule,
     AiModule,
+    PendaftaranModule, 
   ],
 })
 export class AppModule {}
