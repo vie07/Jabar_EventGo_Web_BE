@@ -17,7 +17,7 @@ type RequestUser = { user: { id: string } };
 @Controller('tiket')
 @UseGuards(JwtAuthGuard)
 export class TiketController {
-  constructor(private readonly tiketService: TiketService) {}
+  constructor(private readonly tiketService: TiketService) { }
 
   @Get('saya')
   milikSaya(@Request() req: RequestUser) {
@@ -33,10 +33,10 @@ export class TiketController {
   batalkan(@Param() params: KodeTiketDto, @Request() req: RequestUser) {
     return this.tiketService.batalkan(params.kode, req.user.id);
   }
-  
-  @Post(':kode/tips')
+
+  @Post('rekomendasi')
   @HttpCode(200)
-  tips(@Param() params: KodeTiketDto, @Request() req: RequestUser) {
-    return this.tiketService.tips(params.kode, req.user.id);
+  rekomendasi(@Request() req: RequestUser) {
+    return this.tiketService.rekomendasi(req.user.id);
   }
 }
