@@ -6,6 +6,7 @@ import { EventsModule } from './events/events.module';
 import { AiModule } from './ai/ai.module';
 import { PendaftaranModule } from './pendaftaran/pendaftaran.module'; 
 import { TanyaModule } from './tanya/tanya.module';
+import { TiketModule } from './tiket/tiket.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { TanyaModule } from './tanya/tanya.module';
     AiModule,
     PendaftaranModule,
     TanyaModule,
+    TiketModule,
   ],
 })
 export class AppModule {}
