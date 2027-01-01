@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  peserta
+  penyelenggara
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(peserta)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tiket        Tiket[]
+  events       Event[]
+
+  @@map("users")
+}
+
+model Event {
+  id         Int    @id @default(autoincrement())
+  nama       String
+  kategori   String
+  tanggal    String
+  kota       String
+  poster     String   @default("")
+  harga      Int      @default(0)
+  ownerId    String?
+  owner      User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  kuota      Int
+  terdaftar  Int    @default(0)
+  deskripsi  String
+  jamMulai   String
+  jamSelesai String
+  venue      String
+  alamat     String
+  tiket      Tiket[]
+
+  @@index([ownerId])
+  @@map("events")
+}
+
+model Tiket {
+  id            Int      @id @default(autoincrement())
+  kode          String   @unique
+  eventId       Int
+  userId        String
+  nama          String
+  email         String
+  noHp          String
+  instansi      String?
+  statusCheckIn Boolean  @default(false)
+  dibuatPada    DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("tiket")
+}
