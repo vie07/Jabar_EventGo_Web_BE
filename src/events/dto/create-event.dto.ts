@@ -34,9 +34,6 @@ export class CreateEventDto {
   @Transform(trim) @IsString() @MinLength(5)
   alamat: string;
 
-  @IsInt() @Min(0)
-  harga: number;
-
   @IsInt() @Min(1, { message: 'Kuota harus lebih dari 0' })
   kuota: number;
 

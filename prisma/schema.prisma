@@ -37,7 +37,6 @@ model Event {
   tanggal    String
   kota       String
   poster     String   @default("")
-  harga      Int      @default(0)
   ownerId    String?
   owner      User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   kuota      Int

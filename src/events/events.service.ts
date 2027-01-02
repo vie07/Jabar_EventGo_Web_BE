@@ -1,6 +1,9 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException,
-  Injectable, NotFoundException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -16,15 +19,27 @@ export class EventsService {
   findAll(query: QueryEventDto) {
     return this.prisma.event.findMany({
       where: {
-        nama: query.cari ? { contains: query.cari, mode: 'insensitive' } : undefined,
+        nama: query.cari
+          ? { contains: query.cari, mode: 'insensitive' }
+          : undefined,
         kategori: query.kategori,
         kota: query.kota,
         tanggal: query.tanggal,
       },
       select: {
-        id: true, nama: true, kategori: true, tanggal: true, kota: true,
-        poster: true, harga: true, kuota: true, terdaftar: true,
-        deskripsi: true, jamMulai: true, jamSelesai: true, venue: true, alamat: true,
+        id: true,
+        nama: true,
+        kategori: true,
+        tanggal: true,
+        kota: true,
+        poster: true,
+        kuota: true,
+        terdaftar: true,
+        deskripsi: true,
+        jamMulai: true,
+        jamSelesai: true,
+        venue: true,
+        alamat: true,
       },
       orderBy: { tanggal: 'asc' },
     });
@@ -34,29 +49,44 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({
       where: { id },
       select: {
-        id: true, nama: true, kategori: true, tanggal: true, kota: true,
-        poster: true, harga: true, kuota: true, terdaftar: true,
-        deskripsi: true, jamMulai: true, jamSelesai: true, venue: true, alamat: true,
+        id: true,
+        nama: true,
+        kategori: true,
+        tanggal: true,
+        kota: true,
+        poster: true,
+        kuota: true,
+        terdaftar: true,
+        deskripsi: true,
+        jamMulai: true,
+        jamSelesai: true,
+        venue: true,
+        alamat: true,
       },
     });
-    if (!event) throw new NotFoundException(`Event dengan id ${id} tidak ditemukan`);
+    if (!event)
+      throw new NotFoundException(`Event dengan id ${id} tidak ditemukan`);
     return event;
   }
 
-  // ringkasan dashboard 
+  // ringkasan dashboard
   async dashboard(user: Pengguna) {
     this.pastikanPenyelenggara(user);
     const events = await this.prisma.event.findMany({
       where: { ownerId: user.id },
       orderBy: [{ tanggal: 'asc' }, { jamMulai: 'asc' }],
     });
-    const mendatang = events.filter((event) =>
-      new Date(`${event.tanggal}T${event.jamSelesai}:00+07:00`) >= new Date(),
+    const mendatang = events.filter(
+      (event) =>
+        new Date(`${event.tanggal}T${event.jamSelesai}:00+07:00`) >= new Date(),
     );
     return {
       ringkasan: {
         jumlahEvent: events.length,
-        totalPendaftar: events.reduce((total, event) => total + event.terdaftar, 0),
+        totalPendaftar: events.reduce(
+          (total, event) => total + event.terdaftar,
+          0,
+        ),
         eventTerdekat: mendatang[0] ?? null,
       },
       events,
@@ -104,9 +134,11 @@ export class EventsService {
       where: { id },
       select: { terdaftar: true },
     });
-    
+
     if (event.terdaftar > 0) {
-      throw new ConflictException('Event sudah memiliki pendaftar. Hapus tidak dapat dilakukan agar data tiket tetap aman.');
+      throw new ConflictException(
+        'Event sudah memiliki pendaftar. Hapus tidak dapat dilakukan agar data tiket tetap aman.',
+      );
     }
     await this.prisma.event.delete({ where: { id } });
     return { message: 'Event berhasil dihapus' };
@@ -114,13 +146,18 @@ export class EventsService {
 
   private pastikanPenyelenggara(user: Pengguna) {
     if (user.role !== 'penyelenggara') {
-      throw new ForbiddenException('Hanya penyelenggara yang bisa mengelola event');
+      throw new ForbiddenException(
+        'Hanya penyelenggara yang bisa mengelola event',
+      );
     }
   }
 
   private async pastikanPemilik(id: number, user: Pengguna) {
     this.pastikanPenyelenggara(user);
-    const event = await this.prisma.event.findUnique({ where: { id }, select: { id: true, ownerId: true } });
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      select: { id: true, ownerId: true },
+    });
     if (!event) throw new NotFoundException('Event tidak ditemukan');
     if (event.ownerId !== user.id) {
       throw new ForbiddenException('Kamu tidak memiliki akses ke event ini');
@@ -135,11 +172,18 @@ export class EventsService {
 
   private validasiTanggal(tanggal: string) {
     const hariIniWib = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     }).format(new Date());
-    if (tanggal < hariIniWib) throw new BadRequestException('Tanggal event tidak boleh sudah lewat');
+    if (tanggal < hariIniWib)
+      throw new BadRequestException('Tanggal event tidak boleh sudah lewat');
     const parsed = new Date(`${tanggal}T00:00:00Z`);
-    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== tanggal) {
+    if (
+      Number.isNaN(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== tanggal
+    ) {
       throw new BadRequestException('Tanggal event tidak valid');
     }
   }
